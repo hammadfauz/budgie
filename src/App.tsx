@@ -9,25 +9,30 @@ import { Layout } from './layout';
 import { Transactions } from './screens/transactions';
 import { AccountTransactions } from './screens/accountTransactions';
 import { AddTransaction } from './screens/addTransaction';
+import { EditTransaction } from './screens/editTransaction';
 import { Accounts } from './screens/accounts';
 import { AddAccount } from './screens/addAccount';
 import { EditAccount } from './screens/editAccount';
 
+export const AppRoutes = () => (
+  <Routes>
+    <Route path='/' element={<Layout />} >
+      <Route path='transactions' element={<Transactions />} />
+      <Route path='transaction/add' element={<AddTransaction />} />
+      <Route path='transaction/:id' element={<EditTransaction />} />
+      <Route path='transactions/:accountid' element={<AccountTransactions />} />
+      <Route path='accounts' element={<Accounts />} />
+      <Route path='account/add' element={<AddAccount />} />
+      <Route path='account/:id' element={<EditAccount />} />
+      <Route index element={<Transactions />} />
+    </Route>
+  </Routes>
+);
+
 export const App = () => {
   return (
     <BrowserRouter basename={getUrl('')}>
-      <Routes>
-        <Route path='/' element={<Layout />} >
-          <Route path='transactions' element={<Transactions />} />
-          <Route path='transaction/add' element={<AddTransaction />} />
-          <Route path='transactions/:accountid' element={<AccountTransactions />} />
-          <Route path='accounts' element={<Accounts />} />
-          <Route path='account/add' element={<AddAccount />} />
-          <Route path='account/:id' element={<EditAccount />} />
-          <Route index element={<Transactions />} />
-        </Route>
-      </Routes>
+      <AppRoutes />
     </BrowserRouter>
   )
 };
-

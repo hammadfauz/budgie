@@ -12,7 +12,7 @@ export const EditAccount = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [account, setAccount] = useState<IAccount | undefined>();
+  const [account, setAccount] = useState<Account.IAccount | undefined>();
 
   useEffect(() => {
     if (location.state?.account) {
@@ -27,7 +27,7 @@ export const EditAccount = () => {
   }, []);
 
 
-  const handleSave = async (e: React.MouseEvent) => {
+  const handleSave = async () => {
     if (!!account)
       await Account.put(account);
     navigate(-1);

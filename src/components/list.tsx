@@ -8,7 +8,7 @@ export const List = ({ children }: { children: React.ReactElement | React.ReactE
       gap: '15px',
     },
   };
-  return (<div style={styles.main}>
+  return (<div style={styles.main} data-testid="list">
     {children}
   </div>)
 };

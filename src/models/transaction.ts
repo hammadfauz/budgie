@@ -81,5 +81,24 @@ export const add = async (transaction: ITransaction) => {
   }
 };
 
+export const remove = async (id: number) => {
+  const transaction = await db.transactions.get(id);
+  if (transaction?.relatedTransactionId) {
+    const relatedTransaction = await db.transactions
+      .where({ id: transaction.relatedTransactionId })
+      .first();
+    if (relatedTransaction?.id) {
+      await db.transactions.delete(relatedTransaction.id);
+    }
+  }
+  const relatedTransaction = await db.transactions
+    .where({ relatedTransactionId: id })
+    .first();
+  if (relatedTransaction?.id) {
+    await db.transactions.delete(relatedTransaction.id);
+  }
+  await db.transactions.delete(id);
+};
+
 export { ETransactionType } from './db';
 export type { ITransaction } from './db';

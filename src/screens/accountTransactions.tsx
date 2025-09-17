@@ -12,11 +12,18 @@ export const AccountTransactions: React.FC = () => {
   const location = useLocation();
   const params = useParams();
 
+  const getTransactions = async (account: number) => {
+    const _transactions = await Transaction.getByAccount(account);
+    setTransactions(_transactions);
+  };
+
+  const onDelete = async (id: number) => {
+    await Transaction.remove(id);
+    const accountId = Number(params.accountid);
+    getTransactions(accountId);
+  };
+
   useEffect(() => {
-    const getTransactions = async (account: number) => {
-      const _transactions = await Transaction.getByAccount(account);
-      setTransactions(_transactions);
-    };
     const getAccount = async (accountId: number) => {
       if (location.state) {
         setAccount(location.state);
@@ -35,6 +42,7 @@ export const AccountTransactions: React.FC = () => {
     <List>
       {transactions.map(transaction => {
         return <TransactionTile key={transaction.id}
+          onDelete={onDelete}
           transaction={transaction} />
       })}
     </List>

@@ -4,7 +4,13 @@ import * as Transaction from '../models/transaction';
 export type TTransactions = Awaited<ReturnType<typeof Transaction.getAll>>;
 type TElement<T> = T extends (infer U)[] ? U : never;
 
-export const TransactionTile = ({ transaction }: { transaction: TElement<TTransactions> }) => {
+export const TransactionTile = ({
+  transaction,
+  onDelete,
+}: {
+  transaction: TElement<TTransactions>,
+  onDelete: (id: number) => void,
+}) => {
   const styles = {
     main: {
       border: '1px solid #cacaca',
@@ -17,7 +23,7 @@ export const TransactionTile = ({ transaction }: { transaction: TElement<TTransa
       padding: '10px 15px',
       display: 'grid',
       gridTemplateColumns: '1fr min-content',
-      gridTemplateAreas: '"date date" "accounts amount"',
+      gridTemplateAreas: '"date date" "accounts amount" "delete delete"',
       gridAlignItems: 'space-between',
       gap: '5px',
     },
@@ -33,6 +39,10 @@ export const TransactionTile = ({ transaction }: { transaction: TElement<TTransa
       gridArea: 'amount',
       color: transaction.settled ? 'initial' : 'red',
     },
+    delete: {
+      gridArea: 'delete',
+      textAlign: 'right',
+    }
   };
   return (<div style={styles.main}>
     <div style={styles.date}>{transaction.date.toLocaleString()}</div>
@@ -46,6 +56,9 @@ export const TransactionTile = ({ transaction }: { transaction: TElement<TTransa
     </div>
     <div style={styles.amount}>
       {transaction.amount}
+    </div>
+    <div style={styles.delete}>
+      <button onClick={() => onDelete(transaction.id)}>Delete</button>
     </div>
   </div>);
 };
