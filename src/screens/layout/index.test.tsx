@@ -1,0 +1,27 @@
+import * as React from 'react';
+import { render } from '@testing-library/react';
+import { Layout } from './index';
+import { describe, it, expect } from 'vitest';
+import { BrowserRouter } from 'react-router-dom';
+
+describe('Layout', () => {
+  it('renders without crashing', () => {
+    const { container } = render(<BrowserRouter><Layout /></BrowserRouter>);
+    expect(container).not.toBeNull();
+  });
+
+  it('renders the header', () => {
+    const { getByText } = render(<BrowserRouter><Layout /></BrowserRouter>);
+    expect(getByText('Budgie')).not.toBeNull();
+  });
+
+  it('renders the footer', () => {
+    const { getByText } = render(<BrowserRouter><Layout /></BrowserRouter>);
+    expect(getByText('📒 Accounts')).not.toBeNull();
+  });
+
+  it('renders the floating action button', () => {
+    const { getByText } = render(<BrowserRouter><Layout /></BrowserRouter>);
+    expect(getByText('+')).not.toBeNull();
+  });
+});
