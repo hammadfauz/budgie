@@ -6,22 +6,34 @@ import { BrowserRouter } from 'react-router-dom';
 
 describe('Header', () => {
   it('renders without crashing', () => {
-    const { container } = render(<BrowserRouter><Header /></BrowserRouter>);
+    const { container } = render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Header /></BrowserRouter>);
     expect(container).not.toBeNull();
   });
 
   it('renders the logo', () => {
-    const { getByAltText } = render(<BrowserRouter><Header /></BrowserRouter>);
+    const { getByAltText } = render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Header /></BrowserRouter>);
     expect(getByAltText('Budgie logo')).not.toBeNull();
   });
 
   it('renders the title', () => {
-    const { getByText } = render(<BrowserRouter><Header /></BrowserRouter>);
+    const { getByText } = render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Header /></BrowserRouter>);
     expect(getByText('Budgie')).not.toBeNull();
   });
 
   it('renders the sidebar', () => {
-    const { container, getByText } = render(<BrowserRouter><Header /></BrowserRouter>);
+    const { container, getByText } = render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Header /></BrowserRouter>);
     fireEvent.click(container.querySelector('.sidebar-button') as Element);
     expect(getByText('Accounts')).not.toBeNull();
   });

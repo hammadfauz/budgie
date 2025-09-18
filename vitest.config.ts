@@ -19,7 +19,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      exclude: ['dev-dist/**'],
+      exclude: ['dev-dist/**', 'src/main.tsx'],
       thresholds: {
         'src/screens/layout/': {
           statements: 100,

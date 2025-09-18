@@ -6,28 +6,43 @@ import { BrowserRouter } from 'react-router-dom';
 
 describe('Layout', () => {
   it('renders without crashing', () => {
-    const { container } = render(<BrowserRouter><Layout /></BrowserRouter>);
+    const { container } = render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Layout /></BrowserRouter>);
     expect(container).not.toBeNull();
   });
 
   it('renders the header', () => {
-    const { getByText } = render(<BrowserRouter><Layout /></BrowserRouter>);
+    const { getByText } = render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Layout /></BrowserRouter>);
     expect(getByText('Budgie')).not.toBeNull();
   });
 
   it('renders the footer', () => {
-    const { getByText } = render(<BrowserRouter><Layout /></BrowserRouter>);
+    const { getByText } = render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Layout /></BrowserRouter>);
     expect(getByText('📒 Accounts')).not.toBeNull();
   });
 
   it('renders the floating action button', () => {
-    const { getByText } = render(<BrowserRouter><Layout /></BrowserRouter>);
+    const { getByText } = render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Layout /></BrowserRouter>);
     expect(getByText('+')).not.toBeNull();
   });
 
   it('removes ghPath from localStorage and navigates to root', () => {
     localStorage.setItem('ghPath', '/some-path');
-    render(<BrowserRouter><Layout /></BrowserRouter>);
+    render(<BrowserRouter future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}><Layout /></BrowserRouter>);
     expect(localStorage.getItem('ghPath')).toBeNull();
   });
 });
