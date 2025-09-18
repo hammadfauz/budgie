@@ -1,11 +1,11 @@
-import * as React from 'react';
-import { render, fireEvent } from '@testing-library/react';
+import React from 'react';
+import { render, fireEvent, screen } from '@testing-library/react';
 import { SidebarButton } from './sidebarButton';
 import { describe, it, expect, vi } from 'vitest';
 
 describe('SidebarButton', () => {
   it('renders without crashing', () => {
-    const { container } = render(<SidebarButton show={false} onClick={() => {}} />);
+    const { container } = render(<SidebarButton show={false} onClick={() => { }} />);
     expect(container).not.toBeNull();
   });
 
@@ -17,18 +17,20 @@ describe('SidebarButton', () => {
   });
 
   it('shows the correct styles when show is true', () => {
-    const { container } = render(<SidebarButton show={true} onClick={() => {}} />);
-    const bar1 = container.querySelector('div > div:nth-child(1)');
-    const bar3 = container.querySelector('div > div:nth-child(2)');
-    expect(window.getComputedStyle(bar1 as Element).transform).toBe('rotate(45deg) translate(6px, 5px) scaleX(1.43)');
-    expect(window.getComputedStyle(bar3 as Element).transform).toBe('rotate(-45deg) translate(6px, -6px) scaleX(1.43)');
+    render(<SidebarButton show={true} onClick={() => { }} />);
+    const bar1 = screen.getByTestId('bar1');
+    const bar3 = screen.getByTestId('bar3');
+
+    expect(bar1).toHaveStyle('transform: rotate(45deg) translate(6px,5px) scaleX(1.43)');
+    expect(bar3).toHaveStyle('transform: rotate(-45deg) translate(6px,-6px) scaleX(1.43)');
   });
 
   it('shows the correct styles when show is false', () => {
-    const { container } = render(<SidebarButton show={false} onClick={() => {}} />);
-    const bar1 = container.querySelector('div > div:nth-child(1)');
-    const bar3 = container.querySelector('div > div:nth-child(3)');
-    expect(window.getComputedStyle(bar1 as Element).transform).toBe('none');
-    expect(window.getComputedStyle(bar3 as Element).transform).toBe('none');
+    render(<SidebarButton show={false} onClick={() => { }} />);
+    const bar1 = screen.getByTestId('bar1');
+    const bar3 = screen.getByTestId('bar3');
+
+    expect(bar1).toHaveStyle('transform: none');
+    expect(bar3).toHaveStyle('transform: none');
   });
 });
