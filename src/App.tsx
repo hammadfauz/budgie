@@ -5,7 +5,7 @@ import {
   Route,
 } from 'react-router-dom';
 import { getUrl } from './utils/getUrl';
-import { Layout } from './layout';
+import { Layout } from './screens/layout';
 import { Transactions } from './screens/transactions';
 import { AccountTransactions } from './screens/accountTransactions';
 import { AddTransaction } from './screens/addTransaction';
