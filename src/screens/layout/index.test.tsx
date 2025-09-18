@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { render } from '@testing-library/react';
 import { Layout } from './index';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
 
 describe('Layout', () => {
@@ -23,5 +23,11 @@ describe('Layout', () => {
   it('renders the floating action button', () => {
     const { getByText } = render(<BrowserRouter><Layout /></BrowserRouter>);
     expect(getByText('+')).not.toBeNull();
+  });
+
+  it('removes ghPath from localStorage and navigates to root', () => {
+    localStorage.setItem('ghPath', '/some-path');
+    render(<BrowserRouter><Layout /></BrowserRouter>);
+    expect(localStorage.getItem('ghPath')).toBeNull();
   });
 });

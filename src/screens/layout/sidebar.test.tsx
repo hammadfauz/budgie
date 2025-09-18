@@ -26,4 +26,11 @@ describe('SideBar', () => {
     fireEvent.click(container.firstChild as Element);
     expect(queryByText('Child')).toBeNull();
   });
+
+  it('hides children when the menu container is clicked', () => {
+    const { container, queryByText, getByText } = render(<SideBar><div>Child</div></SideBar>);
+    fireEvent.click(container.firstChild as Element);
+    fireEvent.click(getByText('Child'));
+    expect(queryByText('Child')).toBeNull();
+  });
 });
