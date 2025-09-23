@@ -4,6 +4,13 @@ import { Layout } from './index';
 import { describe, it, expect, vi } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
 
+vi.mock('../../components/floatingActionButton', () => ({
+  FloatingActionButton: ({ children }: any) => (<div data-testid='fab'>{children}</div>),
+}));
+vi.mock('../../utils/getUrl', () => ({
+  getUrl: vi.fn().mockImplementation((s) => s),
+}));
+
 describe('Layout', () => {
   it('renders without crashing', () => {
     const { container } = render(<BrowserRouter future={{

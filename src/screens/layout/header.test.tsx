@@ -1,8 +1,12 @@
 import * as React from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import { Header } from './header';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
+
+vi.mock('../../utils/getUrl', () => ({
+  getUrl: vi.fn().mockImplementation((s) => s),
+}));
 
 describe('Header', () => {
   it('renders without crashing', () => {
