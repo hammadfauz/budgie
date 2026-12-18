@@ -16,6 +16,8 @@ export default defineConfig({
         name: 'Budgie',
         short_name: 'Budgie',
         description: 'Personal budgeting for fun and profit',
+        start_url: getUrl('/'),
+        scope: getUrl('/'),
         theme_color: '#ffffff',
         icons: [
           {
@@ -33,6 +35,7 @@ export default defineConfig({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
+        navigateFallback: getUrl('/index.html'),
         runtimeCaching: [
           {
             urlPattern: /\.(?:js|css|html|json|png|jpg|jpeg|svg)$/,
