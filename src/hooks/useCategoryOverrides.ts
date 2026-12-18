@@ -23,7 +23,7 @@ export const useCategoryOverrides = (
         return result;
       }, {});
 
-      if (isCurrent) {
+      if (isCurrent && Object.keys(loadedOverrides).length > 0) {
         setOverrides((current) => ({ ...loadedOverrides, ...current }));
       }
     };
