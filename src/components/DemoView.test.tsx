@@ -9,6 +9,11 @@ describe('DemoView', () => {
 
     expect(screen.getByRole('table', { name: 'Demo transactions' })).toBeInTheDocument();
     expect(screen.getByText('Grocery market')).toBeInTheDocument();
+    expect(screen.getByText('Fresh Market')).toBeInTheDocument();
+    expect(screen.getByText('-84.2')).toBeInTheDocument();
+    expect(screen.getAllByText('debit')).toHaveLength(7);
+    expect(screen.getAllByText('credit')).toHaveLength(5);
+    expect(screen.getByText('Groceries')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Disable demo' }));
 

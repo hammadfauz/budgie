@@ -1,9 +1,17 @@
 import { useState } from 'react';
-import type { NormalizedTransaction } from '../models/transaction';
+import type { NormalizedTransaction, TransactionCategory } from '../models/transaction';
 
 interface IProps {
   transactions: NormalizedTransaction[];
 }
+
+const getCategory = (transaction: NormalizedTransaction): TransactionCategory => (
+  transaction.classification?.category ?? 'Other'
+);
+
+const formatAmount = (transaction: NormalizedTransaction): string => (
+  `${transaction.direction === 'debit' ? '-' : '+'}${transaction.amount}`
+);
 
 export const DemoView = ({ transactions }: IProps) => {
   const [isEnabled, setIsEnabled] = useState(true);
@@ -18,16 +26,18 @@ export const DemoView = ({ transactions }: IProps) => {
         <table>
           <caption>Demo transactions</caption>
           <thead>
-            <tr><th>Date</th><th>Description</th><th>Amount</th><th>Currency</th><th>Direction</th></tr>
+            <tr><th>Date</th><th>Merchant</th><th>Description</th><th>Amount</th><th>Currency</th><th>Direction</th><th>Category</th></tr>
           </thead>
           <tbody>
             {transactions.map((transaction) => (
               <tr key={transaction.id}>
                 <td>{transaction.date.toISOString().slice(0, 10)}</td>
+                <td>{transaction.merchant ?? transaction.description}</td>
                 <td>{transaction.description}</td>
-                <td>{transaction.amount}</td>
+                <td>{formatAmount(transaction)}</td>
                 <td>{transaction.currency}</td>
                 <td>{transaction.direction}</td>
+                <td>{getCategory(transaction)}</td>
               </tr>
             ))}
           </tbody>
