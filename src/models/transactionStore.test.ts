@@ -55,6 +55,25 @@ describe('transaction store', () => {
     await expect(getTransactions()).resolves.toHaveLength(1);
   });
 
+  it('preserves transactions and overrides after reopening the database', async () => {
+    await saveTransaction({ ...transaction, id: 'transaction-1' });
+    await saveCategoryOverride({
+      transactionId: 'transaction-1',
+      category: 'Groceries',
+      updatedAt: new Date('2026-01-02T12:00:00Z'),
+    });
+
+    db.close();
+    await db.open();
+
+    await expect(getTransactions()).resolves.toEqual([{ ...transaction, id: 'transaction-1' }]);
+    await expect(getCategoryOverride('transaction-1')).resolves.toEqual({
+      transactionId: 'transaction-1',
+      category: 'Groceries',
+      updatedAt: new Date('2026-01-02T12:00:00Z'),
+    });
+  });
+
   it('returns no override for an unknown transaction', async () => {
     await expect(getCategoryOverride('missing')).resolves.toBeUndefined();
   });

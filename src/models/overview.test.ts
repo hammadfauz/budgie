@@ -37,4 +37,35 @@ describe('calculateOverview', () => {
 
     expect(overview).toEqual([]);
   });
+
+  it('starts the twelve-month window at the latest transaction month', () => {
+    const [overview] = calculateOverview([
+      transaction({ date: new Date('2026-02-15'), amount: 40 }),
+    ]);
+
+    expect(overview.months[0]).toEqual({ month: '2025-03', spending: 0, credit: 0, netCashFlow: 0 });
+    expect(overview.months[11]).toEqual({ month: '2026-02', spending: 40, credit: 0, netCashFlow: -40 });
+  });
+
+  it('does not create a currency section for transfers alone', () => {
+    const overview = calculateOverview([
+      transaction({
+        currency: 'GBP',
+        classification: {
+          category: 'Transfer',
+          confidence: 1,
+          probabilities: { Transfer: 1 },
+          status: 'accepted',
+          modelVersion: 'test',
+        },
+      }),
+    ]);
+
+    expect(overview).toEqual([expect.objectContaining({
+      currency: 'GBP',
+      spending: 0,
+      credit: 0,
+      netCashFlow: 0,
+    })]);
+  });
 });
