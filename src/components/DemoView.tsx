@@ -37,7 +37,7 @@ export const DemoView = ({ transactions }: IProps) => {
           </thead>
           <tbody>
             {transactions.map((transaction) => (
-              <tr key={transaction.id}>
+              <tr key={transaction.id ?? transaction.sourceMessageId}>
                 <td>{transaction.date.toISOString().slice(0, 10)}</td>
                 <td>{transaction.merchant ?? transaction.description}</td>
                 <td>{transaction.description}</td>

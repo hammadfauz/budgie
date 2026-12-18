@@ -39,4 +39,19 @@ describe('DemoView', () => {
 
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Category for Grocery market' })).toHaveValue('Shopping'));
   });
+
+  it('uses fallback values for incomplete transactions', () => {
+    render(<DemoView transactions={[{
+      sourceMessageId: 'incomplete',
+      date: new Date('2026-01-01'),
+      amount: 12,
+      currency: 'USD',
+      direction: 'debit',
+      description: 'Unclassified purchase',
+    }]} />);
+
+    expect(screen.getAllByText('Unclassified purchase')).toHaveLength(2);
+    expect(screen.getByText('-12')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Category for Unclassified purchase' })).toHaveValue('Other');
+  });
 });
