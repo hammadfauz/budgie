@@ -13,6 +13,7 @@ describe('DemoView', () => {
   it('shows demo data then disables it locally', async () => {
     render(<DemoView transactions={demoTransactions} />);
 
+    await waitFor(() => expect(db.transactions.toArray()).resolves.toEqual([]));
     expect(screen.getByRole('table', { name: 'Demo transactions' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'USD monthly overview' })).toBeInTheDocument();
