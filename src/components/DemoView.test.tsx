@@ -1,10 +1,16 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { db } from '../models/db';
 import { demoTransactions } from '../models/demoData';
 import { DemoView } from './DemoView';
 
 describe('DemoView', () => {
-  it('shows demo data then disables it locally', () => {
+  afterEach(async () => {
+    if (!db.isOpen()) await db.open();
+    await db.categoryOverrides.clear();
+  });
+
+  it('shows demo data then disables it locally', async () => {
     render(<DemoView transactions={demoTransactions} />);
 
     expect(screen.getByRole('table', { name: 'Demo transactions' })).toBeInTheDocument();
@@ -13,12 +19,24 @@ describe('DemoView', () => {
     expect(screen.getByText('-84.2')).toBeInTheDocument();
     expect(screen.getAllByText('debit')).toHaveLength(7);
     expect(screen.getAllByText('credit')).toHaveLength(5);
-    expect(screen.getByText('Groceries')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Category for Grocery market' })).toHaveValue('Groceries'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Disable demo' }));
 
     expect(screen.queryByRole('table', { name: 'Demo transactions' })).not.toBeInTheDocument();
     expect(screen.getByText('Demo data is disabled.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Enable demo' })).toBeInTheDocument();
+  });
+
+  it('persists a category change when the view reloads', async () => {
+    const view = render(<DemoView transactions={demoTransactions} />);
+    const category = screen.getByRole('combobox', { name: 'Category for Grocery market' });
+
+    fireEvent.change(category, { target: { value: 'Shopping' } });
+    await waitFor(() => expect(category).toHaveValue('Shopping'));
+
+    view.rerender(<DemoView transactions={demoTransactions} />);
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Category for Grocery market' })).toHaveValue('Shopping'));
   });
 });

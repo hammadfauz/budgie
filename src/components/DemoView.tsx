@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { NormalizedTransaction, TransactionCategory } from '../models/transaction';
+import { useCategoryOverrides } from '../hooks/useCategoryOverrides';
 
 interface IProps {
   transactions: NormalizedTransaction[];
@@ -9,12 +10,18 @@ const getCategory = (transaction: NormalizedTransaction): TransactionCategory =>
   transaction.classification?.category ?? 'Other'
 );
 
+const categories: TransactionCategory[] = [
+  'Groceries', 'Dining', 'Transport', 'Shopping', 'Utilities', 'Healthcare',
+  'Entertainment', 'Travel', 'Cash', 'Other', 'Income', 'Refund', 'Transfer', 'Other credit',
+];
+
 const formatAmount = (transaction: NormalizedTransaction): string => (
   `${transaction.direction === 'debit' ? '-' : '+'}${transaction.amount}`
 );
 
 export const DemoView = ({ transactions }: IProps) => {
   const [isEnabled, setIsEnabled] = useState(true);
+  const { overrides, updateCategory } = useCategoryOverrides(transactions);
 
   return (
     <main>
@@ -37,7 +44,17 @@ export const DemoView = ({ transactions }: IProps) => {
                 <td>{formatAmount(transaction)}</td>
                 <td>{transaction.currency}</td>
                 <td>{transaction.direction}</td>
-                <td>{getCategory(transaction)}</td>
+                <td>
+                  <select
+                    aria-label={`Category for ${transaction.description}`}
+                    value={transaction.id ? (overrides[transaction.id] ?? getCategory(transaction)) : getCategory(transaction)}
+                    onChange={(event) => {
+                      if (transaction.id) void updateCategory(transaction.id, event.target.value as TransactionCategory);
+                    }}
+                  >
+                    {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+                  </select>
+                </td>
               </tr>
             ))}
           </tbody>
