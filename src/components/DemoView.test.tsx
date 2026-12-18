@@ -14,6 +14,8 @@ describe('DemoView', () => {
     render(<DemoView transactions={demoTransactions} />);
 
     expect(screen.getByRole('table', { name: 'Demo transactions' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'USD monthly overview' })).toBeInTheDocument();
     expect(screen.getByText('Grocery market')).toBeInTheDocument();
     expect(screen.getByText('Fresh Market')).toBeInTheDocument();
     expect(screen.getByText('-84.2')).toBeInTheDocument();
