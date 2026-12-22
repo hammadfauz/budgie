@@ -18,6 +18,8 @@ export default defineConfig({
         description: 'Personal budgeting for fun and profit',
         start_url: getUrl('/'),
         scope: getUrl('/'),
+        display: 'standalone',
+        background_color: '#ffffff',
         theme_color: '#ffffff',
         icons: [
           {
