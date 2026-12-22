@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
+    "verify:pwa": "npm run build && node scripts/verify-pwa-build.mjs",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {
