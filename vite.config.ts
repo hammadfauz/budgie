@@ -35,17 +35,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globPatterns: ['**/*.{js,css,html,webmanifest,png,svg}'],
         skipWaiting: true,
         clientsClaim: true,
         navigateFallback: getUrl('/index.html'),
-        runtimeCaching: [
-          {
-            urlPattern: /\.(?:js|css|html|json|png|jpg|jpeg|svg)$/,
-            handler: process.env.ENVIRONMENT === 'development'
-              ? 'NetworkFirst'
-              : 'CacheFirst',
-          },
-        ],
       },
     }),
   ],
