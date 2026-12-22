@@ -1,8 +1,11 @@
 import { DemoView } from './components/DemoView';
 import { demoTransactions } from './models/demoData';
 
+const isDemoPath = (pathname: string): boolean =>
+  pathname.replace(/\/+$/, '').endsWith('/demo');
+
 export const App = () => (
-  window.location.pathname.endsWith('/demo') ? (
+  isDemoPath(window.location.pathname) ? (
     <DemoView transactions={demoTransactions} />
   ) : (
     <main>

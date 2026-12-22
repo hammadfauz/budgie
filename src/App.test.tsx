@@ -19,4 +19,20 @@ describe('App', () => {
     expect(screen.getByText('Grocery market')).toBeInTheDocument();
     expect(screen.queryByText('Personal budgeting for fun and profit')).not.toBeInTheDocument();
   });
+
+  it('loads the isolated demo at the installed base path with a trailing slash', () => {
+    window.history.pushState({}, '', '/budgie/demo/');
+
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Budgie demo' })).toBeInTheDocument();
+  });
+
+  it('keeps the installed start URL on the Budgie shell', () => {
+    window.history.pushState({}, '', '/budgie/');
+
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Budgie' })).toBeInTheDocument();
+  });
 });
