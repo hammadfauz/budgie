@@ -31,6 +31,14 @@ describe('DemoView', () => {
     expect(screen.getByRole('button', { name: 'Enable demo' })).toBeInTheDocument();
   });
 
+  it('keeps the Gmail sync boundary visible with cached demo data', () => {
+    render(<DemoView transactions={demoTransactions} />);
+
+    expect(screen.getByRole('heading', { name: 'Gmail synchronization' })).toBeInTheDocument();
+    expect(screen.getByText('Gmail sync only runs while online.')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Demo transactions' })).toBeInTheDocument();
+  });
+
   it('persists a category change when the view reloads', async () => {
     const view = render(<DemoView transactions={demoTransactions} />);
     const category = screen.getByRole('combobox', { name: 'Category for Grocery market' });

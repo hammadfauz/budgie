@@ -3,6 +3,7 @@ import type { NormalizedTransaction, TransactionCategory } from '../models/trans
 import { useCategoryOverrides } from '../hooks/useCategoryOverrides';
 import { calculateOverview } from '../models/overview';
 import { OverviewView } from './OverviewView';
+import { GmailSyncBoundary } from './GmailSyncBoundary';
 
 interface IProps {
   transactions: NormalizedTransaction[];
@@ -32,6 +33,7 @@ export const DemoView = ({ transactions }: IProps) => {
       <button type="button" onClick={() => setIsEnabled((enabled) => !enabled)}>
         {isEnabled ? 'Disable demo' : 'Enable demo'}
       </button>
+      <GmailSyncBoundary />
       {isEnabled ? (
         <>
           <OverviewView overview={overview} />
