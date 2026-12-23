@@ -9,6 +9,7 @@ import {
   upsertTransactions,
 } from './transactionStore';
 import type { NormalizedTransaction } from './transaction';
+import { PersistenceError } from './persistenceError';
 
 const transaction: NormalizedTransaction = {
   sourceMessageId: 'gmail-message-1',
@@ -69,12 +70,17 @@ describe('transaction store', () => {
   });
 
   it('validates the complete bulk batch before writing', async () => {
-    await expect(
+    const result = expect(
       upsertTransactions([
         { ...transaction, id: 'transaction-1' },
         { ...transaction, id: 'transaction-2', sourceMessageId: '' },
       ]),
-    ).rejects.toThrow('Invalid transaction');
+    ).rejects;
+
+    await result.toBeInstanceOf(PersistenceError);
+    await expect(
+      upsertTransactions([{ ...transaction, sourceMessageId: '' }]),
+    ).rejects.toMatchObject({ kind: 'validation' });
 
     await expect(getTransactions()).resolves.toEqual([]);
   });

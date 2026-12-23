@@ -13,6 +13,7 @@ import {
   validateSyncMetadata,
   validateTransaction,
 } from './persistenceValidation';
+import { runPersistenceOperation } from './persistenceError';
 
 const createTransactionId = (): string => crypto.randomUUID();
 
@@ -50,9 +51,11 @@ const upsertTransactionInCurrentTransaction = async (
 export const upsertTransaction = async (
   transaction: NormalizedTransaction,
 ): Promise<string> => {
-  validateTransaction(transaction);
-  return db.transaction('rw', db.transactions, async () => {
-    return upsertTransactionInCurrentTransaction(transaction);
+  return runPersistenceOperation('transaction upsert', async () => {
+    validateTransaction(transaction);
+    return db.transaction('rw', db.transactions, async () => {
+      return upsertTransactionInCurrentTransaction(transaction);
+    });
   });
 };
 
@@ -65,80 +68,104 @@ export const saveTransaction = async (
 export const upsertTransactions = async (
   transactions: NormalizedTransaction[],
 ): Promise<string[]> => {
-  transactions.forEach(validateTransaction);
-  return db.transaction('rw', db.transactions, async () => {
-    const ids: string[] = [];
-    for (const transaction of transactions) {
-      ids.push(await upsertTransactionInCurrentTransaction(transaction));
-    }
-    return ids;
+  return runPersistenceOperation('transaction bulk upsert', async () => {
+    transactions.forEach(validateTransaction);
+    return db.transaction('rw', db.transactions, async () => {
+      const ids: string[] = [];
+      for (const transaction of transactions) {
+        ids.push(await upsertTransactionInCurrentTransaction(transaction));
+      }
+      return ids;
+    });
   });
 };
 
 export const saveTransactions = upsertTransactions;
 
 export const getTransactions = (): Promise<NormalizedTransaction[]> => {
-  return db.transactions.toArray();
+  return runPersistenceOperation('transaction read', () => db.transactions.toArray());
 };
 
 export const saveCategoryOverride = async (
   override: CategoryOverride,
 ): Promise<void> => {
-  validateCategoryOverride(override);
-  await db.categoryOverrides.put(override);
+  await runPersistenceOperation('category override save', async () => {
+    validateCategoryOverride(override);
+    await db.categoryOverrides.put(override);
+  });
 };
 
 export const getCategoryOverride = (
   transactionId: string,
 ): Promise<CategoryOverride | undefined> => {
-  return db.categoryOverrides.get(transactionId);
+  return runPersistenceOperation('category override read', () =>
+    db.categoryOverrides.get(transactionId),
+  );
 };
 
 export const saveBankConfiguration = async (
   configuration: BankConfiguration,
 ): Promise<void> => {
-  validateBankConfiguration(configuration);
-  await db.bankConfigurations.put(configuration);
+  await runPersistenceOperation('bank configuration save', async () => {
+    validateBankConfiguration(configuration);
+    await db.bankConfigurations.put(configuration);
+  });
 };
 
 export const getBankConfiguration = (
   id: string,
 ): Promise<BankConfiguration | undefined> => {
-  return db.bankConfigurations.get(id);
+  return runPersistenceOperation('bank configuration read', () =>
+    db.bankConfigurations.get(id),
+  );
 };
 
 export const getBankConfigurations = (): Promise<BankConfiguration[]> => {
-  return db.bankConfigurations.toArray();
+  return runPersistenceOperation('bank configuration list', () =>
+    db.bankConfigurations.toArray(),
+  );
 };
 
 export const deleteBankConfiguration = async (id: string): Promise<void> => {
-  await db.bankConfigurations.delete(id);
+  await runPersistenceOperation('bank configuration delete', () =>
+    db.bankConfigurations.delete(id),
+  );
 };
 
 export const saveExtractionRule = async (rule: ExtractionRule): Promise<void> => {
-  validateExtractionRule(rule);
-  await db.extractionRules.put(rule);
+  await runPersistenceOperation('extraction rule save', async () => {
+    validateExtractionRule(rule);
+    await db.extractionRules.put(rule);
+  });
 };
 
 export const getExtractionRule = (
   id: string,
 ): Promise<ExtractionRule | undefined> => {
-  return db.extractionRules.get(id);
+  return runPersistenceOperation('extraction rule read', () =>
+    db.extractionRules.get(id),
+  );
 };
 
 export const getExtractionRules = (): Promise<ExtractionRule[]> => {
-  return db.extractionRules.toArray();
+  return runPersistenceOperation('extraction rule list', () =>
+    db.extractionRules.toArray(),
+  );
 };
 
 export const deleteExtractionRule = async (id: string): Promise<void> => {
-  await db.extractionRules.delete(id);
+  await runPersistenceOperation('extraction rule delete', () =>
+    db.extractionRules.delete(id),
+  );
 };
 
 export const saveSyncMetadata = async (
   metadata: SyncMetadata,
 ): Promise<void> => {
-  validateSyncMetadata(metadata);
-  await db.syncMetadata.put(metadata);
+  await runPersistenceOperation('sync metadata save', async () => {
+    validateSyncMetadata(metadata);
+    await db.syncMetadata.put(metadata);
+  });
 };
 
 export const updateSyncMetadata = saveSyncMetadata;
@@ -147,5 +174,7 @@ export const getSyncMetadata = (
   provider: string,
   accountId: string,
 ): Promise<SyncMetadata | undefined> => {
-  return db.syncMetadata.get([provider, accountId]);
+  return runPersistenceOperation('sync metadata read', () =>
+    db.syncMetadata.get([provider, accountId]),
+  );
 };
