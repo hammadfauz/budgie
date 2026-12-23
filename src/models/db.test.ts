@@ -8,11 +8,14 @@ describe('Budgie database', () => {
     });
   });
 
-  it('uses the versioned transaction schema', () => {
+  it('uses the canonical versioned schema', () => {
     expect(db.verno).toBe(DATABASE_VERSION);
     expect(db.tables.map((table) => table.name)).toEqual([
       'transactions',
+      'bankConfigurations',
+      'extractionRules',
       'categoryOverrides',
+      'syncMetadata',
     ]);
     expect(db.transactions.schema.indexes.map((index) => index.name)).toEqual([
       'sourceMessageId',
@@ -27,5 +30,12 @@ describe('Budgie database', () => {
 
     expect(primaryKey.name).toBe('transactionId');
     expect(primaryKey.keyPath).toBe('transactionId');
+  });
+
+  it('uses provider and account as the sync metadata key', () => {
+    const primaryKey = db.syncMetadata.schema.primKey;
+
+    expect(primaryKey.name).toBe('[provider+accountId]');
+    expect(primaryKey.keyPath).toEqual(['provider', 'accountId']);
   });
 });
