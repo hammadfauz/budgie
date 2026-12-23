@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { db } from './db';
 import {
   getCategoryOverride,
@@ -9,6 +9,7 @@ import {
   upsertTransactions,
 } from './transactionStore';
 import type { NormalizedTransaction } from './transaction';
+import { PersistenceError } from './persistenceError';
 
 const transaction: NormalizedTransaction = {
   sourceMessageId: 'gmail-message-1',
@@ -69,12 +70,17 @@ describe('transaction store', () => {
   });
 
   it('validates the complete bulk batch before writing', async () => {
-    await expect(
+    const result = expect(
       upsertTransactions([
         { ...transaction, id: 'transaction-1' },
         { ...transaction, id: 'transaction-2', sourceMessageId: '' },
       ]),
-    ).rejects.toThrow('Invalid transaction');
+    ).rejects;
+
+    await result.toBeInstanceOf(PersistenceError);
+    await expect(
+      upsertTransactions([{ ...transaction, sourceMessageId: '' }]),
+    ).rejects.toMatchObject({ kind: 'validation' });
 
     await expect(getTransactions()).resolves.toEqual([]);
   });
@@ -116,5 +122,20 @@ describe('transaction store', () => {
 
   it('returns no override for an unknown transaction', async () => {
     await expect(getCategoryOverride('missing')).resolves.toBeUndefined();
+  });
+
+  it('surfaces IndexedDB failures as typed persistence errors', async () => {
+    const readError = Object.assign(new Error('database unavailable'), {
+      name: 'InvalidStateError',
+    });
+    const read = vi.spyOn(db.transactions, 'toArray').mockRejectedValue(readError);
+
+    await expect(getTransactions()).rejects.toMatchObject({
+      kind: 'indexeddb',
+      cause: readError,
+    });
+
+    read.mockRestore();
+    expect(await getTransactions()).toEqual([]);
   });
 });

@@ -1,12 +1,15 @@
 import { db } from './db';
 import type { SyncMetadata } from './transaction';
 import { validateSyncMetadata } from './persistenceValidation';
+import { runPersistenceOperation } from './persistenceError';
 
 export const saveSyncMetadata = async (
   metadata: SyncMetadata,
 ): Promise<void> => {
-  validateSyncMetadata(metadata);
-  await db.syncMetadata.put(metadata);
+  await runPersistenceOperation('sync metadata save', async () => {
+    validateSyncMetadata(metadata);
+    await db.syncMetadata.put(metadata);
+  });
 };
 
 export const updateSyncMetadata = saveSyncMetadata;
@@ -15,5 +18,7 @@ export const getSyncMetadata = (
   provider: string,
   accountId: string,
 ): Promise<SyncMetadata | undefined> => {
-  return db.syncMetadata.get([provider, accountId]);
+  return runPersistenceOperation('sync metadata read', () =>
+    db.syncMetadata.get([provider, accountId]),
+  );
 };

@@ -7,6 +7,7 @@ import {
   validateCategoryOverride,
   validateTransaction,
 } from './persistenceValidation';
+import { runPersistenceOperation } from './persistenceError';
 
 const createTransactionId = (): string => crypto.randomUUID();
 
@@ -44,9 +45,11 @@ const upsertTransactionInCurrentTransaction = async (
 export const upsertTransaction = async (
   transaction: NormalizedTransaction,
 ): Promise<string> => {
-  validateTransaction(transaction);
-  return db.transaction('rw', db.transactions, async () => {
-    return upsertTransactionInCurrentTransaction(transaction);
+  return runPersistenceOperation('transaction upsert', async () => {
+    validateTransaction(transaction);
+    return db.transaction('rw', db.transactions, async () => {
+      return upsertTransactionInCurrentTransaction(transaction);
+    });
   });
 };
 
@@ -59,32 +62,37 @@ export const saveTransaction = async (
 export const upsertTransactions = async (
   transactions: NormalizedTransaction[],
 ): Promise<string[]> => {
-  transactions.forEach(validateTransaction);
-  return db.transaction('rw', db.transactions, async () => {
-    const ids: string[] = [];
-    for (const transaction of transactions) {
-      ids.push(await upsertTransactionInCurrentTransaction(transaction));
-    }
-    return ids;
+  return runPersistenceOperation('transaction bulk upsert', async () => {
+    transactions.forEach(validateTransaction);
+    return db.transaction('rw', db.transactions, async () => {
+      const ids: string[] = [];
+      for (const transaction of transactions) {
+        ids.push(await upsertTransactionInCurrentTransaction(transaction));
+      }
+      return ids;
+    });
   });
 };
 
 export const saveTransactions = upsertTransactions;
 
 export const getTransactions = (): Promise<NormalizedTransaction[]> => {
-  return db.transactions.toArray();
+  return runPersistenceOperation('transaction read', () => db.transactions.toArray());
 };
 
 export const saveCategoryOverride = async (
   override: CategoryOverride,
 ): Promise<void> => {
-  validateCategoryOverride(override);
-  await db.categoryOverrides.put(override);
+  await runPersistenceOperation('category override save', async () => {
+    validateCategoryOverride(override);
+    await db.categoryOverrides.put(override);
+  });
 };
 
 export const getCategoryOverride = (
   transactionId: string,
 ): Promise<CategoryOverride | undefined> => {
-  return db.categoryOverrides.get(transactionId);
+  return runPersistenceOperation('category override read', () =>
+    db.categoryOverrides.get(transactionId),
+  );
 };
-
