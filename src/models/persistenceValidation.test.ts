@@ -67,6 +67,17 @@ describe('persistence validation', () => {
       }),
     ).toThrow('Invalid transaction');
     expect(() =>
+      validateTransaction({
+        sourceMessageId: 'message',
+        sourceTransactionId: '',
+        date,
+        amount: 100,
+        currency: 'PKR',
+        direction: 'debit',
+        description: 'Purchase',
+      }),
+    ).toThrow('Invalid transaction');
+    expect(() =>
       validateCategoryOverride({
         transactionId: '',
         category: 'Groceries',
