@@ -9,7 +9,7 @@ import {
   getExtractionRules,
   saveBankConfiguration,
   saveExtractionRule,
-} from './transactionStore';
+} from './configurationStore';
 import type { BankConfiguration, ExtractionRule } from './transaction';
 
 const date = new Date('2026-01-01T12:00:00Z');

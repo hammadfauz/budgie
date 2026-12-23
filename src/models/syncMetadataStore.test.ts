@@ -4,7 +4,7 @@ import {
   getSyncMetadata,
   saveSyncMetadata,
   updateSyncMetadata,
-} from './transactionStore';
+} from './syncMetadataStore';
 import type { SyncMetadata } from './transaction';
 
 const metadata: SyncMetadata = {
