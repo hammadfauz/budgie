@@ -5,6 +5,8 @@ import {
   getTransactions,
   saveCategoryOverride,
   saveTransaction,
+  upsertTransaction,
+  upsertTransactions,
 } from './transactionStore';
 import type { NormalizedTransaction } from './transaction';
 
@@ -37,6 +39,44 @@ describe('transaction store', () => {
     const id = await saveTransaction({ ...transaction, id: 'transaction-1' });
 
     expect(id).toBe('transaction-1');
+  });
+
+  it('updates a transaction with the same stable source identity', async () => {
+    const firstId = await upsertTransaction(transaction);
+    const secondId = await upsertTransaction({
+      ...transaction,
+      amount: 1500,
+      description: 'Updated card purchase',
+    });
+
+    expect(secondId).toBe(firstId);
+    await expect(getTransactions()).resolves.toEqual([
+      { ...transaction, amount: 1500, description: 'Updated card purchase', id: firstId },
+    ]);
+  });
+
+  it('upserts a bulk batch atomically', async () => {
+    const imported = [
+      { ...transaction, id: 'transaction-1' },
+      { ...transaction, id: 'transaction-2', sourceMessageId: 'gmail-message-2' },
+    ];
+
+    await expect(upsertTransactions(imported)).resolves.toEqual([
+      'transaction-1',
+      'transaction-2',
+    ]);
+    await expect(getTransactions()).resolves.toHaveLength(2);
+  });
+
+  it('validates the complete bulk batch before writing', async () => {
+    await expect(
+      upsertTransactions([
+        { ...transaction, id: 'transaction-1' },
+        { ...transaction, id: 'transaction-2', sourceMessageId: '' },
+      ]),
+    ).rejects.toThrow('Invalid transaction');
+
+    await expect(getTransactions()).resolves.toEqual([]);
   });
 
   it('stores category overrides independently from transactions', async () => {
