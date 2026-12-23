@@ -71,5 +71,53 @@ describe('Budgie database', () => {
     expect(await db.transactions.count()).toBe(0);
     expect(await db.categoryOverrides.count()).toBe(0);
     expect(db.verno).toBe(DATABASE_VERSION);
+
+    await db.transactions.add({
+      id: 'current-transaction',
+      sourceMessageId: 'current-message',
+      date: new Date('2026-01-02T12:00:00Z'),
+      amount: 200,
+      currency: 'PKR',
+      direction: 'credit',
+      description: 'Current transaction',
+    });
+    db.close();
+    await db.open();
+
+    expect(await db.transactions.count()).toBe(1);
+    expect(db.verno).toBe(DATABASE_VERSION);
+  });
+
+  it('rolls back a failed future migration without partial writes', async () => {
+    const databaseName = 'BudgieFutureMigrationTest';
+    await Dexie.delete(databaseName);
+
+    const legacyDb = new Dexie(databaseName);
+    legacyDb.version(1).stores({ records: 'id' });
+    await legacyDb.open();
+    await legacyDb.table('records').add({ id: 'original' });
+    legacyDb.close();
+
+    const failedUpgrade = new Dexie(databaseName);
+    failedUpgrade.version(1).stores({ records: 'id' });
+    failedUpgrade.version(2).stores({ records: 'id, status' }).upgrade(async (transaction) => {
+      await transaction.table('records').add({ id: 'partial', status: 'new' });
+      throw new Error('migration failed');
+    });
+
+    await expect(failedUpgrade.open()).rejects.toThrow('migration failed');
+    failedUpgrade.close();
+
+    const reopened = new Dexie(databaseName);
+    reopened.version(1).stores({ records: 'id' });
+    await reopened.open();
+
+    await expect(reopened.table('records').toArray()).resolves.toEqual([
+      { id: 'original' },
+    ]);
+    expect(reopened.verno).toBe(1);
+
+    reopened.close();
+    await Dexie.delete(databaseName);
   });
 });

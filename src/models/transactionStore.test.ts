@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { db } from './db';
 import {
   getCategoryOverride,
@@ -122,5 +122,20 @@ describe('transaction store', () => {
 
   it('returns no override for an unknown transaction', async () => {
     await expect(getCategoryOverride('missing')).resolves.toBeUndefined();
+  });
+
+  it('surfaces IndexedDB failures as typed persistence errors', async () => {
+    const readError = Object.assign(new Error('database unavailable'), {
+      name: 'InvalidStateError',
+    });
+    const read = vi.spyOn(db.transactions, 'toArray').mockRejectedValue(readError);
+
+    await expect(getTransactions()).rejects.toMatchObject({
+      kind: 'indexeddb',
+      cause: readError,
+    });
+
+    read.mockRestore();
+    expect(await getTransactions()).toEqual([]);
   });
 });
