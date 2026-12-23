@@ -4,11 +4,13 @@ import type {
   CategoryOverride,
   ExtractionRule,
   NormalizedTransaction,
+  SyncMetadata,
 } from './transaction';
 import {
   validateBankConfiguration,
   validateCategoryOverride,
   validateExtractionRule,
+  validateSyncMetadata,
   validateTransaction,
 } from './persistenceValidation';
 
@@ -78,4 +80,20 @@ export const getExtractionRules = (): Promise<ExtractionRule[]> => {
 
 export const deleteExtractionRule = async (id: string): Promise<void> => {
   await db.extractionRules.delete(id);
+};
+
+export const saveSyncMetadata = async (
+  metadata: SyncMetadata,
+): Promise<void> => {
+  validateSyncMetadata(metadata);
+  await db.syncMetadata.put(metadata);
+};
+
+export const updateSyncMetadata = saveSyncMetadata;
+
+export const getSyncMetadata = (
+  provider: string,
+  accountId: string,
+): Promise<SyncMetadata | undefined> => {
+  return db.syncMetadata.get([provider, accountId]);
 };
