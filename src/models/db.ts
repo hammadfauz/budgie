@@ -19,14 +19,21 @@ export class Db extends Dexie {
   constructor() {
     super('BudgieDB');
 
-    this.version(DATABASE_VERSION).stores({
-      transactions: 'id, sourceMessageId, date, currency, direction',
-      bankConfigurations: 'id, provider, enabled',
-      extractionRules: 'id, bankConfigurationId, version, enabled',
-      categoryOverrides: 'transactionId, category, updatedAt',
-      syncMetadata:
-        '[provider+accountId], provider, accountId, lastSuccessfulSyncAt',
-    });
+    this.version(DATABASE_VERSION)
+      .stores({
+        transactions: 'id, sourceMessageId, date, currency, direction',
+        bankConfigurations: 'id, provider, enabled',
+        extractionRules: 'id, bankConfigurationId, version, enabled',
+        categoryOverrides: 'transactionId, category, updatedAt',
+        syncMetadata:
+          '[provider+accountId], provider, accountId, lastSuccessfulSyncAt',
+      })
+      .upgrade(async (transaction) => {
+        await Promise.all([
+          transaction.table('transactions').clear(),
+          transaction.table('categoryOverrides').clear(),
+        ]);
+      });
   }
 }
 

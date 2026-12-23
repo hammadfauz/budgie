@@ -1,3 +1,4 @@
+import Dexie from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DATABASE_VERSION, db } from './db';
 
@@ -37,5 +38,38 @@ describe('Budgie database', () => {
 
     expect(primaryKey.name).toBe('[provider+accountId]');
     expect(primaryKey.keyPath).toEqual(['provider', 'accountId']);
+  });
+
+  it('resets disposable v1 data during the baseline upgrade', async () => {
+    db.close();
+    await Dexie.delete('BudgieDB');
+
+    const legacyDb = new Dexie('BudgieDB');
+    legacyDb.version(1).stores({
+      transactions: 'id, sourceMessageId, date, currency, direction',
+      categoryOverrides: 'transactionId, category, updatedAt',
+    });
+    await legacyDb.open();
+    await legacyDb.table('transactions').add({
+      id: 'legacy-transaction',
+      sourceMessageId: 'legacy-message',
+      date: new Date('2026-01-01T12:00:00Z'),
+      amount: 100,
+      currency: 'PKR',
+      direction: 'debit',
+      description: 'Legacy transaction',
+    });
+    await legacyDb.table('categoryOverrides').add({
+      transactionId: 'legacy-transaction',
+      category: 'Other',
+      updatedAt: new Date('2026-01-01T12:00:00Z'),
+    });
+    legacyDb.close();
+
+    await db.open();
+
+    expect(await db.transactions.count()).toBe(0);
+    expect(await db.categoryOverrides.count()).toBe(0);
+    expect(db.verno).toBe(DATABASE_VERSION);
   });
 });
